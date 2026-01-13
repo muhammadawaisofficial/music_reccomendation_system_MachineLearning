@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotify Recommendation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Spotify Recommendation</h1>
+        <div class="form-group">
+            <label for="user_id">Enter User ID:</label>
+            <input type="text" id="user_id" name="user_id">
+            <button id="get_recommendations">Get Recommendations</button>
+        </div>
+        <div id="recommendations">
+            <h2>Recommendations:</h2>
+            <ul id="recommendation_list"></ul>
+        </div>
+    </div>
+    <script>
+        document.getElementById('get_recommendations').addEventListener('click', function() {
+            var userId = document.getElementById('user_id').value;
+            if (userId) {
+                fetch('/recommend', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ user_id: userId })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    var recommendationList = document.getElementById('recommendation_list');
+                    recommendationList.innerHTML = '';
+                    if (data.recommendations) {
+                        data.recommendations.forEach(function(track) {
+                            var listItem = document.createElement('li');
+                            listItem.textContent = track.track_name + ' (' + track.track_id + ')';
+                            recommendationList.appendChild(listItem);
+                        });
+                    } else {
+                        var listItem = document.createElement('li');
+                        listItem.textContent = 'No recommendations found.';
+                        recommendationList.appendChild(listItem);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
